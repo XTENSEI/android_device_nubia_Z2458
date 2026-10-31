@@ -37,6 +37,8 @@
 /dev/block/by-name/misc          /misc         emmc   defaults          defaults
 /dev/block/by-name/boot          /boot         emmc   defaults          slotselect
 /dev/block/by-name/persist       /persist      emmc   defaults          defaults
+# stock mounts prodnv at /mnt/vendor; twrp.flags backs it up as /prodnv
+/dev/block/by-name/prodnv        /prodnv       ext4   noatime,nosuid,nodev,nomblk_io_submit,noauto_da_alloc wait,check
 /dev/block/by-name/logo          /logo         emmc   defaults          defaults
 /dev/block/by-name/fbootlogo     /fbootlogo    emmc   defaults          defaults
 
