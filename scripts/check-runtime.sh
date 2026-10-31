@@ -72,7 +72,14 @@ avail=$(cd "$ROOT" && find . -name '*.so' -printf '%f\n' | sort -u)
 relink=$(sed -n '/TW_RECOVERY_ADDITIONAL_RELINK_LIBRARY_FILES/,/[^\\]$/p' "$TREE/BoardConfig.mk" \
     | grep -oE '\$\$?\(TARGET_OUT_SHARED_LIBRARIES\)/[A-Za-z0-9_.+@-]+' \
     | sed 's|.*/||' | sed 's/$/.so/' | sort -u)
+# libs the AOSP recovery build always supplies. They are in no partition of the
+# dump and not under recovery/root, so a name from this list does not mean a
+# device blob is missing.
+aosp="libbase.so libbinder.so libbinder_ndk.so libc++.so libcrypto.so libcutils.so
+libhardware.so libhardware_legacy.so libhidlbase.so liblog.so libutils.so
+android.hardware.boot@1.0.so android.hardware.boot@1.1.so android.hardware.boot@1.2.so"
 avail=$(printf '%s\n%s\n' "$avail" "$relink" | sort -u)
+avail=$(printf '%s\n%s\n' "$avail" $aosp | sort -u)
 miss=0
 while IFS=$'\t' read -r _ _ dst src; do
     [ "$(head -c4 "$ROOT/$dst")" = "$(printf '\177ELF')" ] || continue
@@ -86,4 +93,8 @@ done < "$TREE/scripts/port-manifest.tsv"
 [ $miss -eq 0 ] && echo "  ok"
 
 echo "== done =="
+if [ "$fail" -ne 0 ] || [ "$bad" -ne 0 ] || [ "$miss" -ne 0 ]; then
+    echo "FAILED: rc=$fail arch=$bad unresolved=$miss"
+    exit 1
+fi
 exit 0
